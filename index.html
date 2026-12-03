@@ -1,278 +1,376 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ТЕРМИНАЛ 1974 // СИСТЕМА ГОТОВА</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --green: #33ff33;
-    --green-soft: #9dff9d;
-    --green-dim: #1e7a1e;
-  }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CONTRACKER</title>
+    <style>
+        /* Базовые настройки */
+        :root {
+            --bg-color: #2a2a2a;
+            --text-color: #ff8c00;
+            --header-bg: #1e1e1e;
+            --font-main: 'Courier New', Courier, monospace;
+            --red-table: #ff3333;
+            --blue-table: #00bfff;
+        }
 
-  * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-  html, body { height: 100%; }
+        body, html {
+            height: 100%;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+        }
 
-  body {
-    margin: 0;
-    min-height: 100vh;
-    padding: 32px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #000;
-    color: var(--green);
-    font-family: "VT323", "Courier New", Courier, monospace;
-    font-size: 20px;
-    line-height: 1.45;
-    text-shadow: 0 0 4px rgba(51, 255, 51, .75), 0 0 14px rgba(51, 255, 51, .3);
-    -webkit-font-smoothing: antialiased;
-  }
+        /* Обертка для прижатия футера к низу */
+        #app {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            position: relative;
+        }
 
-  /* --- Экран монитора --- */
-  .crt {
-    position: relative;
-    width: 100%;
-    max-width: 720px;
-    padding: clamp(24px, 5vw, 56px);
-    border: 2px solid rgba(51, 255, 51, .45);
-    border-radius: 6px;
-    box-shadow:
-      0 0 22px rgba(51, 255, 51, .25),
-      inset 0 0 70px rgba(51, 255, 51, .07);
-    animation: flicker 7s linear infinite;
-  }
+        /* Эффект падающих помех (фон) */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.15;
+            /* Генерация шума с помощью SVG */
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            animation: slideDown 8s linear infinite;
+        }
 
-  @keyframes flicker {
-    0%, 100%   { opacity: 1; }
-    91%        { opacity: 1; }
-    92%        { opacity: .85; }
-    93%        { opacity: 1; }
-    96%        { opacity: .92; }
-    97%        { opacity: 1; }
-  }
+        @keyframes slideDown {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100vh; }
+        }
 
-  /* --- Строка состояния --- */
-  .status {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 26px;
-    font-size: .8em;
-    letter-spacing: .22em;
-    text-transform: uppercase;
-    color: var(--green-dim);
-    text-shadow: 0 0 6px rgba(51, 255, 51, .35);
-  }
+        /* Шапка */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--header-bg);
+            padding: 15px 20px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            border-bottom: 2px solid #444;
+            z-index: 200;
+            text-shadow: 0 0 5px rgba(255, 140, 0, 0.5);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
 
-  .status::before {
-    content: "";
-    width: .65em;
-    height: .65em;
-    background: var(--green);
-    box-shadow: 0 0 10px rgba(51, 255, 51, .9);
-    animation: blink 1.4s steps(1) infinite;
-  }
+        /* Основной контент */
+        main {
+            flex: 1;
+            padding: 100px 20px 40px 20px; /* Отступ под шапку */
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            z-index: 10;
+        }
 
-  /* --- Заголовок --- */
-  h1 {
-    margin: 0 0 20px;
-    font-size: clamp(30px, 7vw, 54px);
-    font-weight: 400;
-    line-height: 1.1;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: #c9ffc9;
-    text-shadow:
-      0 0 6px rgba(51, 255, 51, .95),
-      0 0 26px rgba(51, 255, 51, .55),
-      0 0 60px rgba(51, 255, 51, .25);
-  }
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
 
-  /* --- Описание --- */
-  .desc {
-    margin: 0;
-    max-width: 56ch;
-    min-height: 4.4em;
-    color: var(--green-soft);
-    font-size: 1.05em;
-  }
+        .page.active {
+            display: block;
+        }
 
-  /* --- Курсор --- */
-  .cursor {
-    display: inline-block;
-    width: .55em;
-    height: 1em;
-    margin-left: .1em;
-    vertical-align: -.12em;
-    background: var(--green);
-    box-shadow: 0 0 10px rgba(51, 255, 51, .85);
-    animation: blink 1s steps(1) infinite;
-  }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
 
-  @keyframes blink {
-    0%, 49%   { opacity: 1; }
-    50%, 100% { opacity: 0; }
-  }
+        /* Текстовые блоки */
+        .disclaimer {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 20px;
+            border-left: 2px solid #555;
+            padding-left: 10px;
+            line-height: 1.4;
+        }
 
-  /* --- Кнопка --- */
-  .btn {
-    margin-top: 34px;
-    padding: 14px 34px;
-    font-family: inherit;
-    font-size: 1.05em;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    color: var(--green);
-    background: transparent;
-    border: 2px solid var(--green);
-    border-radius: 2px;
-    cursor: pointer;
-    box-shadow:
-      0 0 14px rgba(51, 255, 51, .35),
-      inset 0 0 14px rgba(51, 255, 51, .12);
-    transition: background .15s, color .15s, box-shadow .15s, transform .05s;
-  }
+        h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed var(--text-color);
+            padding-bottom: 5px;
+            display: inline-block;
+        }
 
-  .btn:hover,
-  .btn:focus-visible {
-    background: var(--green);
-    color: #000;
-    text-shadow: none;
-    box-shadow: 0 0 30px rgba(51, 255, 51, .75);
-    outline: none;
-  }
+        p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
 
-  .btn:active { transform: translateY(1px); }
+        .highlight {
+            font-weight: bold;
+            text-transform: uppercase;
+        }
 
-  .btn.is-done {
-    border-color: var(--green-dim);
-    color: var(--green-dim);
-    box-shadow: none;
-    cursor: default;
-  }
+        /* Кнопка */
+        .btn {
+            background-color: transparent;
+            color: var(--text-color);
+            border: 1px solid var(--text-color);
+            padding: 10px 20px;
+            font-family: var(--font-main);
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
 
-  .btn.is-done:hover {
-    background: transparent;
-    color: var(--green-dim);
-    box-shadow: none;
-  }
+        .btn:hover {
+            background-color: var(--text-color);
+            color: var(--bg-color);
+            box-shadow: 0 0 10px var(--text-color);
+        }
 
-  /* --- Вывод после нажатия --- */
-  .out {
-    margin: 22px 0 0;
-    min-height: 1.5em;
-    font-size: .95em;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--green);
-  }
+        /* Таблицы */
+        .tables-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
 
-  /* --- Эффекты ЭЛТ --- */
-  .scanlines,
-  .vignette,
-  .scanbar {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-  }
+        table {
+            flex: 1;
+            min-width: 250px;
+            border-collapse: collapse;
+            background-color: rgba(0,0,0,0.3);
+            color: #fff;
+            font-family: Arial, sans-serif; /* Для читаемости таблиц */
+        }
 
-  .scanlines {
-    z-index: 10;
-    background: repeating-linear-gradient(
-      to bottom,
-      rgba(0, 0, 0, 0) 0px,
-      rgba(0, 0, 0, 0) 2px,
-      rgba(0, 0, 0, .32) 3px,
-      rgba(0, 0, 0, .32) 4px
-    );
-  }
+        table th, table td {
+            border: 1px solid #fff;
+            padding: 10px;
+            text-align: left;
+        }
 
-  .vignette {
-    z-index: 11;
-    background: radial-gradient(
-      ellipse at center,
-      rgba(0, 0, 0, 0) 40%,
-      rgba(0, 0, 0, .85) 100%
-    );
-  }
+        .table-blue {
+            border: 2px solid var(--blue-table);
+            box-shadow: 0 0 10px rgba(0, 191, 255, 0.3);
+        }
 
-  .scanbar {
-    inset: auto 0 auto 0;
-    height: 140px;
-    z-index: 12;
-    background: linear-gradient(
-      to bottom,
-      rgba(51, 255, 51, 0),
-      rgba(51, 255, 51, .055),
-      rgba(51, 255, 51, 0)
-    );
-    animation: sweep 9s linear infinite;
-  }
+        .table-blue th {
+            border-color: var(--blue-table);
+            background-color: rgba(0, 191, 255, 0.2);
+        }
 
-  @keyframes sweep {
-    0%   { transform: translateY(-160px); }
-    100% { transform: translateY(100vh); }
-  }
+        .table-red {
+            border: 2px solid var(--red-table);
+            box-shadow: 0 0 10px rgba(255, 51, 51, 0.3);
+        }
 
-  @media (prefers-reduced-motion: reduce) {
-    .crt, .scanbar, .cursor, .status::before { animation: none; }
-    .scanbar { display: none; }
-  }
-</style>
+        .table-red th {
+            border-color: var(--red-table);
+            background-color: rgba(255, 51, 51, 0.2);
+        }
+
+        /* Футер */
+        footer {
+            margin-top: auto;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            border-top: 1px solid #333;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Оверлей для перехода между страницами */
+        #transition-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--bg-color);
+            z-index: 9999;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.1s ease-in-out;
+            /* Плотный шум для эффекта перехода */
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.9;
+            animation: glitch 0.2s infinite;
+        }
+
+        #transition-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        @keyframes glitch {
+            0% { background-position: 0 0; }
+            20% { background-position: -10px 10px; }
+            40% { background-position: 10px -10px; }
+            60% { background-position: -10px -10px; }
+            80% { background-position: 10px 10px; }
+            100% { background-position: 0 0; }
+        }
+
+        /* Скрытие скролла во время перехода */
+        body.no-scroll {
+            overflow: hidden;
+        }
+
+    </style>
 </head>
 <body>
 
-  <main class="crt">
-    <p class="status">Система: готова</p>
+    <!-- Оверлей перехода -->
+    <div id="transition-overlay"></div>
 
-    <h1>Терминал 1974</h1>
+    <!-- Фоновые помехи -->
+    <div class="noise-overlay"></div>
 
-    <p class="desc">
-      <span id="desc"></span><span class="cursor" aria-hidden="true"></span>
-    </p>
+    <div id="app">
+        <header>
+            CONTRACKER
+        </header>
 
-    <button class="btn" id="btn" type="button">&gt; Начать сеанс</button>
+        <main>
+            <!-- СТРАНИЦА 1 -->
+            <section id="page-1" class="page active">
+                <div class="disclaimer">
+                    Читая это вы автоматически подтверждаете что согласны на всё что произойдёт с вами далее, не будете иметь претензий о понесённом вами физическом или психическом вреде, а также о том что ваши останки будут реиспользованы.
+                </div>
 
-    <p class="out" id="out" aria-live="polite"></p>
-  </main>
+                <h2>ПРИВЕТСТВИЕ, НАЁМНИК.</h2>
+                <p>
+                    Твоя следующая точка дислокации: <span class="highlight">SLA Turbine</span>.
+                </p>
+                <p>
+                    Задача проста: защитить свой чемодан с разведданными и выкрасть вражеский. Не подведи. Система уже отслеживает твои действия.
+                </p>
 
-  <div class="scanlines" aria-hidden="true"></div>
-  <div class="vignette" aria-hidden="true"></div>
-  <div class="scanbar" aria-hidden="true"></div>
+                <button class="btn" onclick="switchPage('page-2')">Ознакомиться с деталями</button>
+            </section>
 
-<script>
-  // Эффект печатной машинки для описания
-  const descEl = document.getElementById('desc');
-  const text = 'Добро пожаловать в центральный вычислительный узел. Все системы работают в штатном режиме. Нажмите кнопку, чтобы начать сеанс связи.';
+            <!-- СТРАНИЦА 2 -->
+            <section id="page-2" class="page">
+                <div class="disclaimer">
+                    Читая это вы автоматически подтверждаете что согласны на всё что произойдёт с вами далее, не будете иметь претензий о понесённом вами физическом или психическом вреде, а также о том что ваши останки будут реиспользованы.
+                </div>
+                
+                <h2>СПИСКИ ЛИЧНОГО СОСТАВА (SLA TURBINE)</h2>
 
-  let i = 0;
-  (function type() {
-    if (i <= text.length) {
-      descEl.textContent = text.slice(0, i);
-      i++;
-      setTimeout(type, 28);
-    }
-  })();
+                <div class="tables-container">
+                    <!-- Левая голубая таблица -->
+                    <table class="table-blue">
+                        <thead>
+                            <tr>
+                                <th>Позывной</th>
+                                <th>Статус</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Наёмник №1</td><td>...</td></tr>
+                            <tr><td>Наёмник №2</td><td>...</td></tr>
+                            <tr><td>Наёмник №3</td><td>...</td></tr>
+                            <tr><td>Наёмник №4</td><td>...</td></tr>
+                            <tr><td>Наёмник №5</td><td>...</td></tr>
+                            <tr><td>Наёмник №6</td><td>...</td></tr>
+                            <tr><td>Наёмник №7</td><td>...</td></tr>
+                            <tr><td>Наёмник №8</td><td>...</td></tr>
+                            <tr><td>Наёмник №9</td><td>...</td></tr>
+                        </tbody>
+                    </table>
 
-  // Реакция на кнопку
-  const btn = document.getElementById('btn');
-  const out = document.getElementById('out');
-  let started = false;
+                    <!-- Правая красная таблица -->
+                    <table class="table-red">
+                        <thead>
+                            <tr>
+                                <th>Позывной</th>
+                                <th>Статус</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Наёмник №1</td><td>...</td></tr>
+                            <tr><td>Наёмник №2</td><td>...</td></tr>
+                            <tr><td>Наёмник №3</td><td>...</td></tr>
+                            <tr><td>Наёмник №4</td><td>...</td></tr>
+                            <tr><td>Наёмник №5</td><td>...</td></tr>
+                            <tr><td>Наёмник №6</td><td>...</td></tr>
+                            <tr><td>Наёмник №7</td><td>...</td></tr>
+                            <tr><td>Наёмник №8</td><td>...</td></tr>
+                            <tr><td>Наёмник №9</td><td>...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
 
-  btn.addEventListener('click', () => {
-    if (started) return;
-    started = true;
-    btn.textContent = '> Сеанс активен';
-    btn.classList.add('is-done');
-    out.textContent = '> Связь установлена. Добро пожаловать, оператор.';
-  });
-</script>
+                <button class="btn" onclick="switchPage('page-1')" style="margin-top: 30px;"><< Назад</button>
+            </section>
+        </main>
 
+        <footer>
+            Все права защищены, кроме прав наёмников.
+        </footer>
+    </div>
+
+    <script>
+        function switchPage(targetPageId) {
+            const overlay = document.getElementById('transition-overlay');
+            const currentPage = document.querySelector('.page.active');
+            const targetPage = document.getElementById(targetPageId);
+
+            // Блокируем скролл
+            document.body.classList.add('no-scroll');
+
+            // Включаем оверлей с помехами
+            overlay.classList.add('active');
+
+            // Ждем 1 секунду (1000 мс)
+            setTimeout(() => {
+                // Скрываем текущую страницу
+                if (currentPage) {
+                    currentPage.classList.remove('active');
+                }
+                
+                // Показываем новую страницу
+                if (targetPage) {
+                    targetPage.classList.add('active');
+                }
+
+                // Убираем оверлей
+                overlay.classList.remove('active');
+                
+                // Возвращаем скролл
+                document.body.classList.remove('no-scroll');
+                
+                // Прокручиваем наверх при смене страницы
+                window.scrollTo({ top: 0, behavior: 'instant' });
+
+            }, 1000);
+        }
+    </script>
 </body>
 </html>
