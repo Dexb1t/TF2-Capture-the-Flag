@@ -39,28 +39,30 @@
     will-change:background-position;
   }
 
+  /* Более мелкое и контрастное зерно, с лёгким цветовым разбросом */
   .noise--fine{
-    opacity:.10;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='400' height='400' filter='url(%23n)'/></svg>");
-    background-size:400px 400px;
-    animation:drift-fine 45s linear infinite;
+    opacity:.13;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0.45'/></filter><rect width='420' height='420' filter='url(%23n)'/></svg>");
+    background-size:420px 420px;
+    animation:drift-fine 40s linear infinite;
   }
 
+  /* Более крупное зерно, менее размытое, с другими тонами серого */
   .noise--coarse{
-    opacity:.09;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='900' height='900' filter='url(%23m)'/></svg>");
-    background-size:900px 900px;
-    animation:drift-coarse 95s linear infinite;
+    opacity:.11;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='700'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.28' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0.25'/></filter><rect width='700' height='700' filter='url(%23m)'/></svg>");
+    background-size:700px 700px;
+    animation:drift-coarse 90s linear infinite;
   }
 
   @keyframes drift-fine{
     from{ background-position:0 0; }
-    to  { background-position:0 400px; }
+    to  { background-position:0 420px; }
   }
 
   @keyframes drift-coarse{
     from{ background-position:0 0; }
-    to  { background-position:0 900px; }
+    to  { background-position:0 700px; }
   }
 
   /* ---------- Контент ---------- */
@@ -79,7 +81,10 @@
     letter-spacing:.04em;
     color:var(--orange);
     font-weight:bold;
-    text-shadow:0 0 18px rgba(255,157,46,.25);
+    text-shadow:
+      0 0 10px rgba(255,157,46,.80),
+      0 0 26px rgba(255,157,46,.42),
+      0 0 52px rgba(255,157,46,.20);
   }
 
   .meta{
@@ -98,6 +103,9 @@
     text-transform:none;
     color:var(--orange);
     font-weight:bold;
+    text-shadow:
+      0 0 8px rgba(255,157,46,.75),
+      0 0 20px rgba(255,157,46,.35);
   }
 
   p{
@@ -111,15 +119,28 @@
     margin:0 0 22px;
     color:var(--orange);
     text-decoration:none;
-    border-bottom:1px dashed rgba(255,157,46,.6);
+    border-bottom:1px dashed rgba(255,157,46,.65);
     letter-spacing:.03em;
-    transition:color .18s ease, border-color .18s ease, background-color .18s ease;
+    text-shadow:
+      0 0 8px rgba(255,157,46,.70),
+      0 0 18px rgba(255,157,46,.35);
+    transition:color .18s ease, border-color .18s ease, background-color .18s ease, text-shadow .18s ease;
   }
 
   a.classes:hover{
     color:#ffd08a;
     border-bottom-color:#ffd08a;
     background-color:rgba(255,157,46,.08);
+    text-shadow:
+      0 0 10px rgba(255,208,138,.85),
+      0 0 24px rgba(255,157,46,.45);
+  }
+
+  .contact{
+    color:var(--orange);
+    text-shadow:
+      0 0 8px rgba(255,157,46,.65),
+      0 0 18px rgba(255,157,46,.28);
   }
 
   /* ---------- Таблицы команд ---------- */
@@ -164,29 +185,41 @@
   }
 
   /* BLU */
+  table.blu{
+    box-shadow:
+      0 0 16px rgba(124,192,255,.42),
+      0 0 38px rgba(124,192,255,.22),
+      inset 0 0 22px rgba(124,192,255,.08);
+  }
   table.blu th.team-name{
     color:var(--blu);
     background:rgba(70,130,205,.28);
     border-color:rgba(124,192,255,.55);
+    text-shadow:
+      0 0 8px rgba(124,192,255,.90),
+      0 0 20px rgba(124,192,255,.45);
   }
   table.blu td{
     border-color:rgba(124,192,255,.22);
   }
-  table.blu{
-    box-shadow:0 0 22px rgba(124,192,255,.10) inset;
-  }
 
   /* RED */
+  table.red{
+    box-shadow:
+      0 0 16px rgba(255,96,96,.42),
+      0 0 38px rgba(255,96,96,.22),
+      inset 0 0 22px rgba(255,96,96,.08);
+  }
   table.red th.team-name{
     color:var(--red);
     background:rgba(190,55,55,.28);
     border-color:rgba(255,96,96,.55);
+    text-shadow:
+      0 0 8px rgba(255,96,96,.90),
+      0 0 20px rgba(255,96,96,.45);
   }
   table.red td{
     border-color:rgba(255,96,96,.22);
-  }
-  table.red{
-    box-shadow:0 0 22px rgba(255,96,96,.10) inset;
   }
 
   @media (max-width:640px){
@@ -244,7 +277,7 @@
     </p>
 
     <p>
-      По поводу записи и всех вопросов пишите проводящему в лс - @dexbit10
+      По поводу записи и всех вопросов пишите проводящему в лс - <span class="contact">@dexbit10</span>
     </p>
     
     <div class="teams">
